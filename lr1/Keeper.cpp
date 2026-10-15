@@ -52,6 +52,35 @@ void Keeper::add(std::unique_ptr<Figure> figure) {
     ++size_;
 }
 
+const Figure& Keeper::at(std::size_t index) const {
+    checkIndex(index);
+    return *items_[index];
+}
+
+void Keeper::replace(std::size_t index, std::unique_ptr<Figure> figure) {
+    checkIndex(index);
+    if (!figure) {
+        throw std::invalid_argument("Нельзя заменить фигуру пустым объектом.");
+    }
+    items_[index] = std::move(figure);
+}
+
+void Keeper::remove(std::size_t index) {
+    checkIndex(index);
+    while (index + 1 < size_) {
+        items_[index] = std::move(items_[index + 1]);
+        ++index;
+    }
+    --size_;
+    items_[size_].reset();
+}
+
+void Keeper::checkIndex(std::size_t index) const {
+    if (index >= size_) {
+        throw std::out_of_range("Фигуры с таким номером нет.");
+    }
+}
+
 void Keeper::reserve(std::size_t capacity) {
     if (capacity <= capacity_) {
         return;

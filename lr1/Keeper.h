@@ -16,6 +16,9 @@ public:
 
     std::size_t getSize() const;
     void add(std::unique_ptr<Figure> figure);
+    const Figure& at(std::size_t index) const;
+    void replace(std::size_t index, std::unique_ptr<Figure> figure);
+    void remove(std::size_t index);
 
 private:
     using Item = std::unique_ptr<Figure>;
@@ -24,6 +27,7 @@ private:
     std::size_t capacity_ = 0;
     std::unique_ptr<Item[]> items_;
 
+    void checkIndex(std::size_t index) const;
     void reserve(std::size_t capacity);
     void swap(Keeper& other) noexcept;
 };

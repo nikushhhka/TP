@@ -60,6 +60,17 @@ std::unique_ptr<Figure> readFigure() {
             throw std::invalid_argument("Выберите тип фигуры от 1 до 4.");
     }
 }
+std::size_t readIndex(const Keeper& keeper) {
+    if (keeper.getSize() == 0) {
+        throw std::out_of_range("Коллекция пуста.");
+    }
+    const long long number = readNumber<long long>("Номер фигуры: ");
+    if (number <= 0 || static_cast<unsigned long long>(number) > keeper.getSize()) {
+        throw std::out_of_range("Фигуры с таким номером нет.");
+    }
+    return static_cast<std::size_t>(number - 1);
+}
+
 }
 
 int main() {
@@ -72,6 +83,9 @@ int main() {
     for (;;) {
         std::cout << "\n1. Добавить фигуру\n"
                      "2. Показать все фигуры\n"
+                     "3. Показать одну фигуру\n"
+                     "4. Изменить фигуру\n"
+                     "5. Удалить фигуру\n"
                      "0. Выход\n";
         try {
             switch (readNumber<int>("Ваш выбор: ")) {
@@ -81,6 +95,19 @@ int main() {
                     break;
                 case 2:
                     std::cout << keeper;
+                    break;
+                case 3:
+                    std::cout << keeper.at(readIndex(keeper));
+                    break;
+                case 4: {
+                    const auto index = readIndex(keeper);
+                    keeper.replace(index, readFigure());
+                    std::cout << "Фигура изменена.\n";
+                    break;
+                }
+                case 5:
+                    keeper.remove(readIndex(keeper));
+                    std::cout << "Фигура удалена.\n";
                     break;
                 case 0:
                     return 0;
