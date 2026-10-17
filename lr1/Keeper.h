@@ -3,6 +3,7 @@
 #include "Figure.h"
 
 #include <cstddef>
+#include <filesystem>
 
 class Keeper {
 public:
@@ -19,6 +20,8 @@ public:
     const Figure& at(std::size_t index) const;
     void replace(std::size_t index, std::unique_ptr<Figure> figure);
     void remove(std::size_t index);
+    void save(const std::filesystem::path& path) const;
+    void load(const std::filesystem::path& path);
 
 private:
     using Item = std::unique_ptr<Figure>;

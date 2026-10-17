@@ -2,6 +2,7 @@
 #include "Keeper.h"
 #include "SolidFigure.h"
 
+#include <filesystem>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -12,13 +13,18 @@
 #endif
 
 namespace {
-template <typename T>
-T readNumber(const char* prompt) {
+std::string readLine(const char* prompt) {
     std::cout << prompt;
     std::string line;
     if (!std::getline(std::cin, line)) {
         throw std::runtime_error("Ввод завершён.");
     }
+    return line;
+}
+
+template <typename T>
+T readNumber(const char* prompt) {
+    std::string line = readLine(prompt);
     for (char& character : line) {
         if (character == ',') {
             character = '.';
@@ -71,6 +77,14 @@ std::size_t readIndex(const Keeper& keeper) {
     return static_cast<std::size_t>(number - 1);
 }
 
+std::filesystem::path readPath() {
+    const std::string path = readLine("Путь к файлу (без кавычек): ");
+    if (path.empty()) {
+        throw std::invalid_argument("Путь к файлу не может быть пустым.");
+    }
+    return std::filesystem::u8path(path);
+}
+
 }
 
 int main() {
@@ -86,6 +100,8 @@ int main() {
                      "3. Показать одну фигуру\n"
                      "4. Изменить фигуру\n"
                      "5. Удалить фигуру\n"
+                     "6. Сохранить в файл\n"
+                     "7. Загрузить из файла\n"
                      "0. Выход\n";
         try {
             switch (readNumber<int>("Ваш выбор: ")) {
@@ -108,6 +124,14 @@ int main() {
                 case 5:
                     keeper.remove(readIndex(keeper));
                     std::cout << "Фигура удалена.\n";
+                    break;
+                case 6:
+                    keeper.save(readPath());
+                    std::cout << "Коллекция сохранена.\n";
+                    break;
+                case 7:
+                    keeper.load(readPath());
+                    std::cout << "Коллекция загружена. Фигур: " << keeper.getSize() << '\n';
                     break;
                 case 0:
                     return 0;

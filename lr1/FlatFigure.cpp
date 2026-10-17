@@ -75,6 +75,14 @@ void FlatFigure::print(std::ostream& out) const {
     out << "Площадь: " << getArea() << '\n';
 }
 
+void FlatFigure::writeRecord(std::ostream& out) const {
+    if (type_ == Type::Rectangle) {
+        out << "RECT " << first_ << ' ' << second_ << '\n';
+    } else {
+        out << "CIRCLE " << first_ << '\n';
+    }
+}
+
 void FlatFigure::draw(std::ostream& out) const {
     if (type_ == Type::Rectangle) {
         out << "+-------+\n"

@@ -15,6 +15,7 @@ public:
     Category getCategory() const;
     virtual const char* getType() const = 0;
     virtual void print(std::ostream& out) const = 0;
+    virtual void writeRecord(std::ostream& out) const = 0;
     virtual void draw(std::ostream& out) const = 0;
     virtual std::unique_ptr<Figure> clone() const = 0;
 

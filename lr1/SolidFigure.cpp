@@ -84,6 +84,14 @@ void SolidFigure::print(std::ostream& out) const {
     out << "Объём: " << getVolume() << '\n';
 }
 
+void SolidFigure::writeRecord(std::ostream& out) const {
+    if (type_ == Type::Box) {
+        out << "BOX " << first_ << ' ' << second_ << ' ' << third_ << '\n';
+    } else {
+        out << "SPHERE " << first_ << '\n';
+    }
+}
+
 void SolidFigure::draw(std::ostream& out) const {
     out << "Проекция спереди:\n";
     if (type_ == Type::Box) {
