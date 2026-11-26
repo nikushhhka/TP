@@ -1,4 +1,5 @@
 #include "NOTE.h"
+#include "Notebook.h"
 
 #include <iostream>
 #include <memory>
@@ -39,6 +40,19 @@ std::unique_ptr<NOTE> readNote() {
     }
     return note;
 }
+
+std::size_t readIndex(const Notebook& book, bool insertion = false) {
+    const std::size_t maximum = book.getSize() + (insertion ? 1 : 0);
+    if (maximum == 0) {
+        throw std::out_of_range("Записная книжка пуста.");
+    }
+    std::cout << "Допустимый номер: от 1 до " << maximum << '\n';
+    const long long number = readNumber("Номер: ");
+    if (number <= 0 || static_cast<unsigned long long>(number) > maximum) {
+        throw std::out_of_range("Недопустимый номер записи.");
+    }
+    return static_cast<std::size_t>(number - 1);
+}
 }
 
 int main() {
@@ -46,21 +60,53 @@ int main() {
     SetConsoleCP(CP_UTF8);
     SetConsoleOutputCP(CP_UTF8);
 #endif
-    std::unique_ptr<NOTE> note;
+    Notebook book;
     for (;;) {
         try {
-            std::cout << "\n1. Ввести запись\n2. Показать запись\n0. Выход\n";
+            std::cout << "\n1. Добавить запись на выбранную позицию\n"
+                         "2. Показать записи по позициям\n"
+                         "3. Показать одну запись\n"
+                         "4. Изменить запись\n"
+                         "5. Удалить запись\n"
+                         "6. Упорядочить по алфавиту и показать\n"
+                         "7. Найти дни рождения по месяцу\n"
+                         "0. Выход\n";
             switch (readNumber("Ваш выбор: ")) {
-                case 1:
-                    note = readNote();
-                    std::cout << "Запись введена.\n";
+                case 1: {
+                    const auto index = readIndex(book, true);
+                    book.insert(index, readNote());
+                    std::cout << "Запись добавлена.\n";
                     break;
+                }
                 case 2:
-                    if (!note) {
-                        throw std::out_of_range("Запись пока не введена.");
-                    }
-                    std::cout << *note;
+                    std::cout << book;
                     break;
+                case 3:
+                    std::cout << book.at(readIndex(book));
+                    break;
+                case 4: {
+                    const auto index = readIndex(book);
+                    book.replace(index, readNote());
+                    std::cout << "Запись изменена.\n";
+                    break;
+                }
+                case 5:
+                    book.remove(readIndex(book));
+                    std::cout << "Запись удалена.\n";
+                    break;
+                case 6:
+                    book.sortAlphabetically();
+                    std::cout << book;
+                    break;
+                case 7: {
+                    const long long month = readNumber("Месяц рождения (1–12): ");
+                    if (month < 1 || month > 12) {
+                        throw std::invalid_argument("Месяц должен быть от 1 до 12.");
+                    }
+                    book.sortAlphabetically();
+                    book.printBirthdays(static_cast<int>(month), std::cout);
+                    break;
+                }
                 case 0:
                     return 0;
                 default:
