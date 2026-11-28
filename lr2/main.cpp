@@ -1,5 +1,6 @@
 #include "NOTE.h"
 #include "Notebook.h"
+#include "TextProcessor.h"
 
 #include <iostream>
 #include <memory>
@@ -70,6 +71,7 @@ int main() {
                          "5. Удалить запись\n"
                          "6. Упорядочить по алфавиту и показать\n"
                          "7. Найти дни рождения по месяцу\n"
+                         "8. Обработать английский текст из файла\n"
                          "0. Выход\n";
             switch (readNumber("Ваш выбор: ")) {
                 case 1: {
@@ -105,6 +107,16 @@ int main() {
                     }
                     book.sortAlphabetically();
                     book.printBirthdays(static_cast<int>(month), std::cout);
+                    break;
+                }
+                case 8: {
+                    const std::string path = readLine("Путь к файлу (без кавычек): ");
+                    if (path.empty()) {
+                        throw std::invalid_argument("Путь не может быть пустым.");
+                    }
+                    std::cout << "Преобразованный текст:\n";
+                    processTextFile(std::filesystem::u8path(path), std::cout);
+                    std::cout << '\n';
                     break;
                 }
                 case 0:
